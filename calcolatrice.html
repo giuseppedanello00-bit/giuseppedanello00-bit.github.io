@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head <link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#0f2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png">>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Ultra</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;height:100vh;display:flex;justify-content:center;align-items:center;
+font-family:Segoe UI;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+.app{
+width:360px;padding:20px;border-radius:25px;
+background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);
+box-shadow:0 20px 50px rgba(0,0,0,.6);color:#fff;
+}
+.display{height:90px;width:100%;border:none;border-radius:15px;padding:15px;
+font-size:28px;text-align:right;background:rgba(0,0,0,.3);color:#fff;margin-bottom:5px}
+.history{font-size:13px;text-align:right;color:#ccc;height:20px;margin-bottom:10px}
+.buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+button{height:55px;border:none;border-radius:14px;font-size:15px;cursor:pointer}
+button:active{transform:scale(.95)}
+.num{background:rgba(255,255,255,.1)}
+.op{background:#ff9f43}
+.func{background:#576574}
+.equal{background:#1dd1a1;grid-column:span 2}
+.clear{background:#ee5253}
+</style>
+</head>
+<body>
+
+<div class="app">
+<div id="history" class="history"></div>
+<input id="display" class="display" disabled>
+
+<div class="buttons">
+<button class="clear" onclick="clearDisplay()">C</button>
+<button class="func" onclick="back()">⌫</button>
+<button class="func" onclick="memoryAdd()">M+</button>
+<button class="func" onclick="memorySub()">M-</button>
+<button class="func" onclick="memoryRecall()">MR</button>
+
+<button class="func" onclick="sin()">sin</button>
+<button class="func" onclick="cos()">cos</button>
+<button class="func" onclick="tan()">tan</button>
+<button class="func" onclick="log()">log</button>
+<button class="func" onclick="ln()">ln</button>
+
+<button class="func" onclick="sqrt()">√</button>
+<button class="func" onclick="pow()">x²</button>
+<button class="func" onclick="fact()">x!</button>
+<button class="func" onclick="append('(')">(</button>
+<button class="func" onclick="append(')')">)</button>
+
+<button class="num" onclick="append('7')">7</button>
+<button class="num" onclick="append('8')">8</button>
+<button class="num" onclick="append('9')">9</button>
+<button class="op" onclick="append('/')">÷</button>
+<button class="func" onclick="percent()">%</button>
+
+<button class="num" onclick="append('4')">4</button>
+<button class="num" onclick="append('5')">5</button>
+<button class="num" onclick="append('6')">6</button>
+<button class="op" onclick="append('*')">×</button>
+<button class="func" onclick="pi()">π</button>
+
+<button class="num" onclick="append('1')">1</button>
+<button class="num" onclick="append('2')">2</button>
+<button class="num" onclick="append('3')">3</button>
+<button class="op" onclick="append('-')">−</button>
+<button class="func" onclick="e()">e</button>
+
+<button class="num" onclick="append('0')">0</button>
+<button class="num" onclick="append('.')">.</button>
+<button class="equal" onclick="calc()">=</button>
+<button class="op" onclick="append('+')">+</button>
+</div>
+</div>
+
+<script if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}>
+let display=document.getElementById('display')
+let history=document.getElementById('history')
+let memory=0
+
+function append(v){display.value+=v}
+function clearDisplay(){display.value='';history.textContent=''}
+function back(){display.value=display.value.slice(0,-1)}
+
+function calc(){try{history.textContent=display.value;display.value=eval(display.value)}catch{display.value='Errore'}}
+
+function percent(){display.value=parseFloat(display.value)/100}
+function sqrt(){display.value=Math.sqrt(display.value)}
+function pow(){display.value=Math.pow(display.value,2)}
+function sin(){display.value=Math.sin(display.value)}
+function cos(){display.value=Math.cos(display.value)}
+function tan(){display.value=Math.tan(display.value)}
+function log(){display.value=Math.log10(display.value)}
+function ln(){display.value=Math.log(display.value)}
+function pi(){display.value+=Math.PI}
+function e(){display.value+=Math.E}
+
+function fact(){
+let n=parseInt(display.value)
+if(n<0)return display.value='Errore'
+let r=1
+for(let i=1;i<=n;i++)r*=i
+display.value=r
+}
+
+function memoryAdd(){memory+=parseFloat(display.value)||0}
+function memorySub(){memory-=parseFloat(display.value)||0}
+function memoryRecall(){display.value=memory}
+
+// tastiera
+addEventListener('keydown',e=>{
+if(!isNaN(e.key)||'+-*/().'.includes(e.key))append(e.key)
+else if(e.key==='Enter')calc()
+else if(e.key==='Backspace')back()
+})
+</script>
+
+</body>
+</html>
